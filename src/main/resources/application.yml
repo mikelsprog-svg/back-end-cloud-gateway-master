@@ -1,24 +1,19 @@
 server:
   port: ${PORT:8762}
-        
-## Classic Eureka configuration
+
 eureka:
   instance:
     preferIpAddress: true
     hostname: ${HOSTNAME:localhost}
-    
   client:
     registerWithEureka: true
     fetchRegistry: true
     serviceUrl:
-      defaultZone: ${EUREKA_URL:http://host.docker.internal:8761/eureka/}
-      
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka/}
 
-## Enable service discovery (with Eureka)
-## lower-case-service-id is mandatory, otherwise is retrieved in upper case from Eureka
 spring:
   application:
-    name: gateway    
+    name: gateway
   cloud:
     gateway:
       server:
@@ -31,19 +26,17 @@ spring:
             - DedupeResponseHeader=Access-Control-Allow-Credentials Access-Control-Allow-Origin
           globalcors:
             cors-configurations:
-              '[/**]': ## For all routes
-                          allowedOrigins: ${ALLOWED_ORIGINS:*} # With '*' we allow all origins. We can restrict by indicating domains or ip + port, e.g. http://localhost:3000 (where our front is, or a Vercel domain)
-                          allowedHeaders: "*" ## All headers allowed
-                          allowedMethods:
-                          - GET
-                          - POST
-                          - PUT
-                          - DELETE
-                          - PATCH
+              '[/**]':
+                allowedOrigins: ${ALLOWED_ORIGINS:*}
+                allowedHeaders: "*"
+                allowedMethods:
+                  - GET
+                  - POST
+                  - PUT
+                  - DELETE
+                  - PATCH
+          # No routes here — defined in GatewayConfig.java
 
-## We enable the Actuator API to be able to access <<host>>/actuator/gateway/routes
-## We expose the routings that have been automatically detected (all)
-## Depending on the ROUTE_TABLES_ENABLED environment variable (true by default)
 management:
   endpoint:
     gateway:
@@ -52,4 +45,4 @@ management:
     web:
       exposure:
         include:
-        - '*'
+          - "*"
